@@ -171,6 +171,13 @@ public class CrucibleConfigs extends YamlConfig {
             "Only read when a network thread starts compressing, so a change needs a restart."})
     public int crucible_optimization_chunkCompressionLevel = 2;
 
+    @Comments({"Keep the FML/Forge data (block and item id map, mod list) only in the main world's level.dat.",
+            "Every other world would store a full copy that the server never reads back, and building",
+            "it is most of the cost of an autosave with many dimensions loaded.",
+            "Set to false if a dimension folder must open on its own as a Forge world, or if a mod",
+            "needs its own level.dat section saved in every world."})
+    public boolean crucible_optimization_skipExtraDimensionLevelDatRegistryData = true;
+
     @Comment("Log Material injections.")
     public boolean crucible_logging_logMaterialInjection = false;
 
