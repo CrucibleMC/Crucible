@@ -1,6 +1,13 @@
 --- ../src-base/minecraft/cpw/mods/fml/common/FMLCommonHandler.java
 +++ ../src-work/minecraft/cpw/mods/fml/common/FMLCommonHandler.java
-@@ -37,6 +37,10 @@
+@@ -32,11 +32,17 @@
+ import net.minecraft.network.NetworkManager;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.world.World;
++import net.minecraft.world.WorldServer;
+ import net.minecraft.world.storage.SaveHandler;
+ import net.minecraft.world.storage.WorldInfo;
++import net.minecraftforge.common.DimensionManager;
  
  import org.apache.logging.log4j.Level;
  import org.apache.logging.log4j.Logger;
@@ -11,7 +18,29 @@
  
  import com.google.common.base.Joiner;
  import com.google.common.base.Strings;
-@@ -385,10 +389,11 @@
+@@ -54,6 +60,7 @@
+ import cpw.mods.fml.common.gameevent.TickEvent.Phase;
+ import cpw.mods.fml.relauncher.Side;
+ import cpw.mods.fml.server.FMLServerHandler;
++import io.github.crucible.CrucibleConfigs;
+ 
+ 
+ /**
+@@ -365,6 +372,13 @@
+ 
+     public void handleWorldDataSave(SaveHandler handler, WorldInfo worldInfo, NBTTagCompound tagCompound)
+     {
++        // Crucible start - handleWorldDataLoad ignores this data outside the main world, and building it is most of the cost of saving a dimension
++        WorldServer mainWorld = DimensionManager.getWorld(0);
++        if (CrucibleConfigs.configs.crucible_optimization_skipExtraDimensionLevelDatRegistryData && worldInfo.getDimension() != 0 && mainWorld != null && mainWorld.getSaveHandler() != handler) // a main world saved with another dimension id must keep its id map
++        {
++            return;
++        }
++        // Crucible end
+         for (ModContainer mc : Loader.instance().getModList())
+         {
+             if (mc instanceof InjectedModContainer)
+@@ -385,10 +399,11 @@
          {
              return;
          }
@@ -24,7 +53,7 @@
          handlerSet.add(handler);
          handlerToCheck = new WeakReference<SaveHandler>(handler); // for confirmBackupLevelDatUse
          Map<String,NBTBase> additionalProperties = Maps.newHashMap();
-@@ -496,7 +501,14 @@
+@@ -496,7 +511,14 @@
  
      public String getModName()
      {
@@ -40,7 +69,7 @@
          modNames.add("fml");
          if (!noForge)
          {
-@@ -540,8 +552,21 @@
+@@ -540,8 +562,21 @@
          bus().post(new InputEvent.KeyInputEvent());
      }
  
